@@ -5,7 +5,7 @@ from typing import Any
 
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import ATTR_ENTITY_ID
+from homeassistant.const import ATTR_ENTITY_ID, EntityCategory
 from homeassistant.core import Event, HomeAssistant, State, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
@@ -39,6 +39,7 @@ async def async_setup_entry(
 class RoborockStopBeforeDockSwitch(RoborockAddonEntity, SwitchEntity):
     """Stop a Roborock once when it starts returning to its dock."""
 
+    _attr_entity_category = EntityCategory.CONFIG
     _attr_is_on = False
     _attr_translation_key = "stop_before_dock"
 
