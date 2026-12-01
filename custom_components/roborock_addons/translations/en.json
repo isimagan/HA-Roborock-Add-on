@@ -9,6 +9,7 @@
         "data": {
           "charging_status": "Charging status",
           "cleaning_count": "Cleaning count",
+          "daily_cleaning": "Daily cleaning",
           "fan_speed": "Fan speed selector",
           "off_peak": "Off-peak",
           "stop_before_dock": "Stop before dock",
@@ -37,6 +38,9 @@
       }
     },
     "switch": {
+      "daily_cleaning": {
+        "name": "Daily cleaning"
+      },
       "stop_before_dock": {
         "name": "Stop before dock"
       }
@@ -58,6 +62,7 @@
         "data": {
           "charging_status": "Charging status",
           "cleaning_count": "Cleaning count",
+          "daily_cleaning": "Daily cleaning",
           "fan_speed": "Fan speed selector",
           "off_peak": "Off-peak",
           "stop_before_dock": "Stop before dock",
