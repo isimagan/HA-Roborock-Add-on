@@ -2,6 +2,7 @@
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers.helper_integration import async_remove_helper_devices
 
 from .const import PLATFORMS
@@ -10,19 +11,32 @@ from .helpers import async_get_roborock_vacuums
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up Roborock Add-ons from a config entry."""
-    entry.async_on_unload(entry.add_update_listener(_async_reload_entry))
+    if entry.unique_id is None:
+        # An existing entry needs an explicit vacuum selection via Reconfigure.
+        entry.runtime_data = None
+        return True
+
+    vacuum = next(
+        (
+            vacuum
+            for vacuum in async_get_roborock_vacuums(hass)
+            if vacuum.unique_id == entry.unique_id
+        ),
+        None,
+    )
+    if vacuum is None:
+        raise ConfigEntryNotReady("The selected Roborock vacuum is not registered")
+
+    entry.runtime_data = vacuum
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Unload a Roborock Add-ons config entry."""
+    if entry.runtime_data is None:
+        return True
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
-
-
-async def _async_reload_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Reload an entry after its selected entities change."""
-    await hass.config_entries.async_reload(entry.entry_id)
 
 
 async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:

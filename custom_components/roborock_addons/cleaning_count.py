@@ -42,67 +42,48 @@ async def async_setup_cleaning_count(
     entry: ConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Add cleaning-count selects for current and newly available V1 vacuums."""
-    device_registry = dr.async_get(hass)
-    added_devices: set[tuple[str, str]] = set()
+    """Add a cleaning-count select for the selected vacuum's V1 coordinator."""
+    vacuum = entry.runtime_data
+    roborock_entry = hass.config_entries.async_get_entry(vacuum.config_entry_id)
+    if roborock_entry is None:
+        return
+
+    added = False
 
     @callback
-    def async_add_coordinator_entity(
-        coordinator: Any, roborock_entry_id: str
-    ) -> None:
-        """Add an entity when the official integration provides a coordinator."""
-        device_key = (roborock_entry_id, getattr(coordinator, "duid", ""))
+    def async_add_coordinator_entity(coordinator: Any) -> None:
+        """Add the select when Roborock provides the selected device's coordinator."""
+        nonlocal added
         if (
-            not isinstance(coordinator, RoborockDataUpdateCoordinator)
-            or device_key in added_devices
+            added
+            or not isinstance(coordinator, RoborockDataUpdateCoordinator)
+            or (ROBOROCK_DOMAIN, coordinator.duid) not in vacuum.device_entry.identifiers
         ):
             return
 
-        device_entry = next(
-            (
-                device
-                for device in dr.async_entries_for_config_entry(
-                    device_registry, roborock_entry_id
-                )
-                if (ROBOROCK_DOMAIN, coordinator.duid) in device.identifiers
-            ),
-            None,
-        )
-        if device_entry is None:
-            return
-
-        added_devices.add(device_key)
+        added = True
         async_add_entities(
             [
                 RoborockCleaningCountSelect(
                     coordinator,
-                    device_entry,
+                    vacuum.device_entry,
                     DEFAULT_CLEANING_COUNT_OPTIONS,
                 )
             ]
         )
 
-    for roborock_entry in hass.config_entries.async_entries(ROBOROCK_DOMAIN):
-        coordinators = getattr(roborock_entry, "runtime_data", None)
-        if coordinators is not None:
-            for coordinator in coordinators.values():
-                async_add_coordinator_entity(coordinator, roborock_entry.entry_id)
+    coordinators = getattr(roborock_entry, "runtime_data", None)
+    if coordinators is not None:
+        for coordinator in coordinators.values():
+            async_add_coordinator_entity(coordinator)
 
-        @callback
-        def async_add_entry_coordinator(
-            coordinator: Any,
-            roborock_entry_id: str = roborock_entry.entry_id,
-        ) -> None:
-            """Add a coordinator associated with this Roborock config entry."""
-            async_add_coordinator_entity(coordinator, roborock_entry_id)
-
-        entry.async_on_unload(
-            async_dispatcher_connect(
-                hass,
-                f"roborock_coordinator_added_{roborock_entry.entry_id}",
-                async_add_entry_coordinator,
-            )
+    entry.async_on_unload(
+        async_dispatcher_connect(
+            hass,
+            f"roborock_coordinator_added_{vacuum.config_entry_id}",
+            async_add_coordinator_entity,
         )
+    )
 
 
 class RoborockCleaningCountSelect(SelectEntity):

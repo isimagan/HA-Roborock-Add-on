@@ -27,7 +27,6 @@ from .const import (
 from .helpers import (
     RoborockAddonEntity,
     RoborockVacuumInfo,
-    async_get_roborock_vacuums,
     parse_time_state,
     time_is_in_window,
 )
@@ -43,11 +42,11 @@ async def async_setup_entry(
         CONF_ENABLED_ENTITIES, entry.data.get(CONF_ENABLED_ENTITIES, [])
     )
     entities: list[BinarySensorEntity] = []
-    for vacuum in async_get_roborock_vacuums(hass):
-        if ENTITY_OFF_PEAK in enabled:
-            entities.append(RoborockOffPeakBinarySensor(vacuum))
-        if ENTITY_WATER_EQUIPMENT in enabled:
-            entities.append(RoborockWaterEquipmentBinarySensor(vacuum))
+    vacuum = entry.runtime_data
+    if ENTITY_OFF_PEAK in enabled:
+        entities.append(RoborockOffPeakBinarySensor(vacuum))
+    if ENTITY_WATER_EQUIPMENT in enabled:
+        entities.append(RoborockWaterEquipmentBinarySensor(vacuum))
     async_add_entities(entities)
 
 

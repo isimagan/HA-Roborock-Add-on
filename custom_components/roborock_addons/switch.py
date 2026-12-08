@@ -19,7 +19,7 @@ from .const import (
     ENTITY_STOP_BEFORE_DOCK,
     SOURCE_ROBOROCK_STATUS,
 )
-from .helpers import RoborockAddonEntity, RoborockVacuumInfo, async_get_roborock_vacuums
+from .helpers import RoborockAddonEntity, RoborockVacuumInfo
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -36,11 +36,11 @@ async def async_setup_entry(
     enabled = entry.options.get(
         CONF_ENABLED_ENTITIES, entry.data.get(CONF_ENABLED_ENTITIES, [])
     )
-    vacuums = async_get_roborock_vacuums(hass)
+    vacuum = entry.runtime_data
     if ENTITY_STOP_BEFORE_DOCK in enabled:
-        async_add_entities(RoborockStopBeforeDockSwitch(vacuum) for vacuum in vacuums)
+        async_add_entities([RoborockStopBeforeDockSwitch(vacuum)])
     if ENTITY_DAILY_CLEANING in enabled:
-        async_add_entities(RoborockDailyCleaningSwitch(vacuum) for vacuum in vacuums)
+        async_add_entities([RoborockDailyCleaningSwitch(vacuum)])
 
 
 class RoborockStopBeforeDockSwitch(RoborockAddonEntity, SwitchEntity):

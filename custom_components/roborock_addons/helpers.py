@@ -19,11 +19,19 @@ class RoborockVacuumInfo:
 
     entity_id: str
     unique_id: str
+    config_entry_id: str
     device_entry: dr.AnyDeviceEntry
     sources: dict[str, str]
 
+    @property
+    def name(self) -> str:
+        """Return the device name shown in Home Assistant."""
+        return self.device_entry.name_by_user or self.device_entry.name or self.entity_id
 
-def async_get_roborock_vacuums(hass: HomeAssistant) -> list[RoborockVacuumInfo]:
+
+def async_get_roborock_vacuums(
+    hass: HomeAssistant, *, include_disabled: bool = True
+) -> list[RoborockVacuumInfo]:
     """Find Roborock vacuum entities and their related source entities."""
     entity_registry = er.async_get(hass)
     device_registry = dr.async_get(hass)
@@ -37,6 +45,7 @@ def async_get_roborock_vacuums(hass: HomeAssistant) -> list[RoborockVacuumInfo]:
                 vacuum_entry.domain != "vacuum"
                 or vacuum_entry.platform != ROBOROCK_DOMAIN
                 or vacuum_entry.device_id is None
+                or (not include_disabled and vacuum_entry.disabled_by is not None)
             ):
                 continue
 
@@ -50,6 +59,11 @@ def async_get_roborock_vacuums(hass: HomeAssistant) -> list[RoborockVacuumInfo]:
                 vacuum_entry.device_id,
                 include_disabled_entities=True,
             ):
+                if (
+                    source_entry.platform != ROBOROCK_DOMAIN
+                    or source_entry.config_entry_id != roborock_entry.entry_id
+                ):
+                    continue
                 for key in SOURCE_KEYS:
                     if source_entry.unique_id.startswith(f"{key}_"):
                         sources[key] = source_entry.entity_id
@@ -59,6 +73,7 @@ def async_get_roborock_vacuums(hass: HomeAssistant) -> list[RoborockVacuumInfo]:
                 RoborockVacuumInfo(
                     entity_id=vacuum_entry.entity_id,
                     unique_id=vacuum_entry.unique_id,
+                    config_entry_id=roborock_entry.entry_id,
                     device_entry=device,
                     sources=sources,
                 )

@@ -10,7 +10,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .cleaning_count import async_setup_cleaning_count
 from .const import CONF_ENABLED_ENTITIES, ENTITY_CLEANING_COUNT, ENTITY_FAN_SPEED
-from .helpers import RoborockAddonEntity, RoborockVacuumInfo, async_get_roborock_vacuums
+from .helpers import RoborockAddonEntity, RoborockVacuumInfo
 
 ATTR_FAN_SPEED = "fan_speed"
 ATTR_FAN_SPEED_LIST = "fan_speed_list"
@@ -33,10 +33,7 @@ async def async_setup_entry(
         CONF_ENABLED_ENTITIES, entry.data.get(CONF_ENABLED_ENTITIES, [])
     )
     if ENTITY_FAN_SPEED in enabled:
-        async_add_entities(
-            RoborockFanSpeedSelect(vacuum)
-            for vacuum in async_get_roborock_vacuums(hass)
-        )
+        async_add_entities([RoborockFanSpeedSelect(entry.runtime_data)])
     if ENTITY_CLEANING_COUNT in enabled:
         await async_setup_cleaning_count(hass, entry, async_add_entities)
 
