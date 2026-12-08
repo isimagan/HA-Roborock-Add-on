@@ -5,6 +5,7 @@ from homeassistant.const import Platform
 DOMAIN = "roborock_addons"
 ROBOROCK_DOMAIN = "roborock"
 
+CONF_VACUUM = "vacuum"
 CONF_ENABLED_ENTITIES = "enabled_entities"
 
 ENTITY_FAN_SPEED = "fan_speed"

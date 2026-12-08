@@ -21,7 +21,6 @@ from .const import (
 from .helpers import (
     RoborockAddonEntity,
     RoborockVacuumInfo,
-    async_get_roborock_vacuums,
     parse_time_state,
     time_is_in_window,
 )
@@ -42,10 +41,7 @@ async def async_setup_entry(
     )
     if ENTITY_CHARGING_STATUS not in enabled:
         return
-    async_add_entities(
-        RoborockChargingStatusSensor(vacuum)
-        for vacuum in async_get_roborock_vacuums(hass)
-    )
+    async_add_entities([RoborockChargingStatusSensor(entry.runtime_data)])
 
 
 class RoborockChargingStatusSensor(RoborockAddonEntity, SensorEntity):

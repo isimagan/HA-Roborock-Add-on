@@ -2,11 +2,16 @@
   "config": {
     "abort": {
       "roborock_not_configured": "Set up the Roborock integration before adding Roborock Add-ons.",
-      "single_instance_allowed": "Roborock Add-ons is already configured."
+      "already_configured": "Roborock Add-ons is already set up for this vacuum.",
+      "all_vacuums_configured": "Roborock Add-ons is already set up for all available Roborock vacuums.",
+      "legacy_entry_needs_vacuum": "Open Reconfigure on the existing Roborock Add-ons entry and select a vacuum first.",
+      "no_roborock_vacuums": "Enable a vacuum entity in the built-in Roborock integration first.",
+      "vacuum_already_selected": "This entry already has a vacuum. Use Configure to change its add-ons."
     },
     "step": {
       "user": {
         "data": {
+          "vacuum": "Roborock vacuum",
           "charging_status": "Charging status",
           "cleaning_count": "Cleaning count",
           "daily_cleaning": "Daily cleaning",
@@ -15,9 +20,19 @@
           "stop_before_dock": "Stop before dock",
           "water_equipment": "Water equipment"
         },
-        "description": "Select the extra entities to create for every existing Roborock vacuum.",
+        "description": "Select a Roborock vacuum and the extra entities to add to it.",
         "title": "Set up Roborock Add-ons"
+      },
+      "reconfigure": {
+        "data": {
+          "vacuum": "Roborock vacuum"
+        },
+        "description": "Select the vacuum that should keep the add-ons from this existing entry. To use add-ons on another vacuum, add a separate Roborock Add-ons entry afterwards.",
+        "title": "Assign add-ons to a vacuum"
       }
+    },
+    "error": {
+      "vacuum_not_found": "Select an available Roborock vacuum."
     }
   },
   "entity": {
@@ -68,9 +83,12 @@
           "stop_before_dock": "Stop before dock",
           "water_equipment": "Water equipment"
         },
-        "description": "Select the extra entities to create for every existing Roborock vacuum.",
+        "description": "Select the extra entities to create for this vacuum.",
         "title": "Choose entities"
       }
+    },
+    "abort": {
+      "legacy_entry_needs_vacuum": "Open Reconfigure on the existing Roborock Add-ons entry and select a vacuum first."
     }
   }
 }

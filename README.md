@@ -13,11 +13,19 @@ Set up Home Assistant's built-in **Roborock** integration first.
 3. Download **Roborock Add-ons** and restart Home Assistant.
 4. Go to **Settings → Devices & services → Add integration**.
 5. Search for **Roborock Add-ons**.
-6. Select the extra entities you want and complete setup.
+6. Select a vacuum from the built-in Roborock integration, choose its extra entities, and complete setup.
 
-No YAML configuration is required. The selected entities are created for every existing Roborock vacuum and attached to its existing device page.
+Add **Roborock Add-ons** again for each additional vacuum you want to configure. Each vacuum has its own settings, and its add-on entities appear on its existing device page. No YAML configuration is required.
 
-You can change the selection later by opening **Roborock Add-ons → Configure**. The integration reloads automatically after the selection changes.
+To change the enabled entities later, open **Configure** on that vacuum's **Roborock Add-ons** entry.
+
+## Upgrade from 0.4.2 or earlier
+
+1. Update **Roborock Add-ons** in HACS and restart Home Assistant.
+2. Open **Settings → Devices & services → Roborock Add-ons**.
+3. Open the three-dot menu for the existing entry, choose **Reconfigure**, and select the vacuum that should keep the add-ons.
+
+The old entry waits for your selection after the restart. The selected vacuum keeps its existing add-on entity IDs and enabled-entity settings. Add-on entities for the other vacuums are removed from the old entry. To enable add-ons for a second vacuum, use **Add integration → Roborock Add-ons** and select that vacuum. No reinstall is needed.
 
 ## Available entities
 
